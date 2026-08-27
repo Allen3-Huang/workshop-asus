@@ -19,6 +19,22 @@ def test_list_products(client: TestClient) -> None:
     assert body["items"][0]["name"] == "Zenbook 14 OLED"
 
 
+def test_list_products_with_max_price_filter(client: TestClient) -> None:
+    response = client.get("/products", params={"max_price": 30000})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 2
+    assert [item["id"] for item in body["items"]] == [5, 6]
+
+
+def test_list_products_with_invalid_max_price(client: TestClient) -> None:
+    response = client.get("/products", params={"max_price": 0})
+
+    assert response.status_code == 422
+    assert "max_price" in str(response.json())
+
+
 def test_get_product(client: TestClient) -> None:
     response = client.get("/products/2")
 
